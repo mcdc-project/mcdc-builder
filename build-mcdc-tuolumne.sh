@@ -95,6 +95,17 @@ if [ -n "\${CRAY_LD_LIBRARY_PATH:-}" ]; then
         *) export LD_LIBRARY_PATH="\$CRAY_LD_LIBRARY_PATH\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}" ;;
     esac
 fi
+
+# Expose the system Flux bindings for Maestro on each activation.
+if _mcdc_flux_path=\$(flux python${PYTHON_VERSION%.*} --get-path) && [ -n "\$_mcdc_flux_path" ]; then
+    case ":\${PYTHONPATH:-}:" in
+        *":\$_mcdc_flux_path:"*) ;;
+        *) export PYTHONPATH="\$_mcdc_flux_path\${PYTHONPATH:+:\$PYTHONPATH}" ;;
+    esac
+else
+    printf '%s\n' "Warning: Flux Python bindings unavailable for Maestro." >&2
+fi
+unset _mcdc_flux_path
 EOF
 
 # Activate the environment before installing packages.
